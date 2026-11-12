@@ -1,0 +1,104 @@
+================================================================================
+                        DOCKER ARCHITECTURE & ISOLATION
+================================================================================
+
+Containers vs. Virtual Machines (VMs)
+ ├── Virtual Machine (Heavyweight Hardware Virtualization)
+ │    └── What: Emulates an entire computer, including a full Guest OS kernel.
+ │    └── DevOps Context: Slow to boot (minutes), uses gigabytes of RAM.
+ └── Docker Container (Lightweight Process Isolation)
+      └── What: Packages ONLY your app + dependencies; shares the host's
+          Linux kernel directly.
+      └── DevOps Context: Boots in milliseconds, uses megabytes of RAM, and
+          guarantees "it works on my machine" everywhere.
+
+How Containers Isolate Under the Hood (Linux Kernel Magic)
+ ├── Namespaces (What the container can SEE)
+ │    └── PID Namespace: Container thinks its app is Process ID 1 (cannot see
+ │        host processes).
+ │    └── NET Namespace: Gives the container its own isolated IP address,
+ │        routing table, and ports.
+ │    └── MNT Namespace: Gives the container its own isolated filesystem root
+ │        (cannot browse host folders).
+ └── Control Groups / cgroups (What the container can USE)
+      └── What: Linux kernel feature that limits and meters hardware resources.
+      └── DevOps Context: Prevents one buggy container from eating 100% of the
+          server's CPU or RAM and crashing other apps.
+
+The Three Core Docker Objects
+ ├── 1. Dockerfile (The Blueprint / Recipe)
+ │    └── What: Plain-text instructions defining how to assemble an image.
+ ├── 2. Docker Image (The Frozen Snapshot)
+ │    └── What: Read-only template built from a Dockerfile, stacked in cached
+ │        layers.
+ └── 3. Docker Container (The Running Instance)
+      └── What: A live, writable process spun up from an Image. (Stops as soon
+          as its main command finishes).
+
+================================================================================
+                     OPTIMIZED DOCKERFILES & MULTI-STAGE BUILDS
+================================================================================
+
+Why Multi-Stage Builds Matter in Production
+ ├── The Problem: Building apps requires compilers, pip/npm caches, and build
+ │   tools—making images bloated (800MB+) and full of security vulnerabilities.
+ └── The Solution: Split the Dockerfile into multiple 'FROM' stages.
+      ├── Stage 1 (Builder): Installs dependencies and compiles code.
+      └── Stage 2 (Runtime): Copies ONLY the finished app/venv into a tiny,
+          clean base image and leaves all build tools behind.
+
+Production Security & Optimization Standards
+ ├── Minimal Base Images (e.g., python:3.12-slim or alpine)
+ │    └── Why: Fewer pre-installed OS tools = smaller image size and drastically
+ │        fewer hacker attack surfaces (CVEs).
+ ├── Layer Caching Order
+ │    └── Why: Docker caches each line. Always COPY requirements/dependencies
+ │        and install them BEFORE copying your app.py code so code edits
+ │        rebuild in 1 second instead of 2 minutes.
+ ├── Non-Root User (USER appuser)
+ │    └── Golden Rule: Never run containers as 'root'. If an attacker hacks your
+ │        app, a non-root user stops them from owning the container.
+ └── .dockerignore (Build Context Gatekeeper)
+      └── Why: Prevents Docker from copying '.git', '.env', or '__pycache__'
+          into the image—keeping builds fast and secrets safe.
+
+================================================================================
+                       DAILY DOCKER COMMANDS (THE CORE)
+================================================================================
+
+docker build -t [name]:[tag] .
+ └── What: Build an Image.
+ └── Usage: Reads the Dockerfile in the current folder ('.') and creates a
+     versioned image (e.g., simulator-api:v1).
+
+docker images
+ └── What: List Local Images.
+ └── Usage: Shows all built/downloaded images, their tags, and exact sizes
+     (great for verifying your multi-stage build shrank the size).
+
+docker run --rm -p [host]:[container]
+ └── What: Run a Container.
+ └── Flags:
+      ├── --rm: Auto-deletes the container when it stops (keeps disk clean).
+      ├── -p 8000:8000: Connects host port 8000 to container port 8000.
+      └── -d: Runs in detached (background) mode instead of locking your terminal.
+
+docker ps  (or: docker ps -a)
+ └── What: List Running Containers.
+ └── Usage: Shows active containers, ports, and uptime. Add '-a' to see
+     stopped/crashed containers.
+
+docker logs [container-name-or-id]
+ └── What: Inspect Container Output.
+ └── Usage: Prints everything your app sent to stdout/stderr—your #1 tool for
+     troubleshooting why a container crashed.
+
+docker exec -it [container-name] /bin/bash  (or /bin/sh)
+ └── What: Step Inside a Running Container.
+ └── Usage: Opens an interactive shell inside the container so you can inspect
+     files, users, and network settings live.
+
+docker stop [container-name]  /  docker rm [container-name]
+ └── What: Halt & Delete Containers.
+ └── Usage: Gracefully stops a running container ('stop') and removes it from
+     disk ('rm').

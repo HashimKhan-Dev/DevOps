@@ -1,0 +1,130 @@
+================================================================================
+                    LINUX FILESYSTEM HIERARCHY STANDARD (FHS)
+================================================================================
+
+/ (Root)
+ └── The absolute starting point of the entire Linux filesystem.
+ 
+├── /etc (Editable Text Configuration)
+│    └── What: The system's nervous system. Holds all static config files.
+│    └── DevOps Context: Where you configure Nginx, network settings, or SSH.
+│
+├── /var (Variable Data)
+│    ├── What: Holds files that continuously change in size and content.
+│    └── /var/log (System & Application Logs)
+│    │    └── What: The server's continuous diary. Tracks errors and logins.
+│    │    └── DevOps Context: Check here first when an AWS app deployment fails.
+│    └── DevOps Context: If a server hits 100% disk usage, /var/log is usually why.
+│
+├── /tmp (Temporary Files)
+│    └── What: A temporary scratchpad folder. Cleared automatically on reboot.
+│    └── DevOps Context: Download, extract, or process temporary build files here.
+│
+├── /root (The Superuser Home)
+│    └── What: The isolated, private home directory for the root admin user.
+│    └── DevOps Context: Standard users cannot access this without 'sudo' power.
+│
+└── /dev (Devices)
+     └── What: Hardware components represented as digital files.
+     └── DevOps Context: Newly attached AWS EBS storage volumes appear here.
+
+================================================================================
+                       FILE & DIRECTORY MANAGEMENT
+================================================================================
+
+pwd
+ └── What: Print Working Directory.
+ └── Usage: Displays the absolute path of where you are standing right now.
+
+cd /etc
+ └── What: Change Directory (Absolute Path).
+ └── Usage: Moves you to a path starting directly from the system root (/).
+
+cd ..
+ └── What: Change Directory (Relative Path).
+ └── Usage: Moves you up exactly one level higher into the parent folder.
+
+cd ~
+ └── What: Change Directory (Home Shortcut).
+ └── Usage: Instantly teleports you back to your user's personal home workspace.
+
+ls
+ └── What: List Segments.
+ └── Usage: Displays the visible files and folders in your current location.
+
+ls -la
+ └── What: List (Long Format + All Files).
+ └── Usage: Shows file sizes, owners, and permissions—including hidden files.
+
+mkdir web_server
+ └── What: Make Directory.
+ └── Usage: Creates a brand new folder with the specified name.
+
+touch config.json
+ └── What: Touch File.
+ └── Usage: Instantly creates a brand-new, completely blank file.
+
+cat config.json
+ └── What: Concatenate.
+ └── Usage: Dumps the entire contents of a file directly onto your screen.
+
+tail -f /var/log/syslog
+ └── What: Follow Tail.
+ └── Usage: Watches a log file update in real-time as lines are written.
+
+df -h
+ └── What: Disk Free (Human-Readable).
+ └── Usage: Displays remaining hard drive space in gigabytes and megabytes.
+
+================================================================================
+                         SECURITY & PERMISSIONS
+================================================================================
+
+Permission String Breakdown: -rwxr-xr--
+ └──  -  : File type ( - = regular file, d = directory ).
+ └── rwx : User / Owner permissions (Read, Write, Execute).
+ └── r-x : Group permissions (Read, Execute, No Write).
+ └── r-- : Others / World permissions (Read Only).
+
+The Octal Math Scoring System:
+ └── 4 = Read (r)
+ └── 2 = Write (w)
+ └── 1 = Execute (x)
+ └── 0 = No Permission (-)
+
+chmod u+x backup.sh
+ └── What: Change Mode (Symbolic).
+ └── Usage: Adds (+) or removes (-) specific permission flags for users or groups.
+
+chmod 0600 id_rsa
+ └── What: Change Mode (Octal / Absolute).
+ └── Usage: Sets total permissions explicitly via a 3-digit numeric score.
+ └── DevOps Context: Crucial for securing infrastructure code like Terraform.
+
+chown -R www-data:www-data /var/www/app
+ └── What: Change Owner (Recursive).
+ └── Usage: Changes user and group owners for a folder and everything inside it.
+
+================================================================================
+                      PROCESS & NETWORK MANAGEMENT
+================================================================================
+
+top
+ └── What: Table of Processes.
+ └── Usage: Real-time dashboard of CPU, memory usage, and running items.
+
+ps aux
+ └── What: Process Status (All Users + Unattached).
+ └── Usage: Takes a static snapshot of all processes running on the machine.
+
+kill -9 [PID]
+ └── What: Force Kill Process.
+ └── Usage: Bypasses the application completely to clear hung processes from memory.
+
+ss -tuln (or netstat -tuln)
+ └── What: Socket Statistics.
+ └── Usage: Displays all open network ports numerically that are actively listening.
+
+curl http://localhost:8080
+ └── What: Client URL.
+ └── Usage: Tests network and web applications directly inside the terminal.

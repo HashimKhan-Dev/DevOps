@@ -1,0 +1,148 @@
+================================================================================
+                        GIT & GITHUB ARCHITECTURE
+================================================================================
+
+Git vs. GitHub
+ ├── Git (Local Time Machine)
+ │    └── What: Version control software installed locally on your machine.
+ │    └── DevOps Context: Tracks snapshots, rewinds bugs, works 100% offline.
+ └── GitHub (Cloud Collaboration Hub)
+      └── What: Remote server hosting Git repositories for teams.
+      └── DevOps Context: Acts as the single source of truth (GitOps), triggers
+          CI/CD pipelines, and enforces Peer Code Reviews via Pull Requests.
+
+The Three-Stage Save Architecture
+ ├── 1. Working Directory (Your Desk)
+ │    └── What: Live files you are actively editing inside VS Code.
+ ├── 2. Staging Area / Index (The Shopping Cart)
+ │    └── What: Holding zone where you group specific changes before saving.
+ └── 3. Local Repository / .git (The Vault)
+      └── What: Permanent, timestamped history of all committed snapshots.
+
+How Branches Actually Work Under the Hood
+ ├── What: A branch is NOT a duplicate folder—it is a 41-character pointer
+ │         (sticky note) pointing to a specific Commit ID.
+ ├── HEAD: A special pointer showing which branch/commit you are standing on.
+ └── DevOps Context: Switching branches shape-shifts your workspace files
+     instantly to match that commit's state.
+
+================================================================================
+                       DAILY GIT COMMANDS (THE CORE)
+================================================================================
+
+git init
+ └── What: Initialize Repository.
+ └── Usage: Creates the hidden .git brain folder to start tracking a project.
+
+git status
+ └── What: Check Workspace Status.
+ └── Usage: Shows untracked files, staged changes, and your active branch.
+
+git add [file]  (or: git add .)
+ └── What: Stage Changes.
+ └── Usage: Moves specific files (or '.' for everything) into the Staging Area.
+
+git commit -m "type: clear message"
+ └── What: Commit Snapshot.
+ └── Usage: Permanently saves staged files into history with a descriptive note.
+ └── DevOps Standard: Use Conventional Commits (feat:, fix:, docs:, chore:).
+
+git log --oneline --graph --all
+ └── What: Visual History Graph.
+ └── Usage: Displays a compact tree of all commits, branches, and HEAD.
+
+git diff
+ └── What: Show Differences.
+ └── Usage: Displays exact line-by-line edits (+ green / - red) before staging.
+
+git restore [file]
+ └── What: Discard Uncommitted Edits.
+ └── Usage: Reverts a modified file back to its last committed state.
+
+================================================================================
+                    BRANCHING STRATEGIES & GITHUB FLOW
+================================================================================
+
+GitHub Flow (Modern Cloud & DevOps Standard)
+ ├── Rule 1: The 'main' branch is sacred and always deployable to production.
+ ├── Rule 2: Never commit directly to 'main'.
+ ├── Rule 3: Create a short-lived feature branch from 'main' (e.g., feat/s3).
+ ├── Rule 4: Push branch to GitHub and open a Pull Request (PR) for review.
+ └── Rule 5: Merge PR into 'main' (auto-deploys) and delete the old branch.
+
+GitFlow (Legacy / Scheduled Enterprise Releases)
+ └── What: Heavyweight model using permanent 'main', 'develop', 'release/*',
+           and 'hotfix/*' branches. Used when apps ship on rigid schedules.
+
+git checkout -b [branch-name]  (Modern alternative: git switch -c [branch-name])
+ └── What: Create & Switch Branch.
+ └── Usage: Creates a new isolated branch from your current commit and moves
+            HEAD onto it immediately.
+
+git branch
+ └── What: List Branches.
+ └── Usage: Shows all local branches; the '*' marks your current active branch.
+
+git branch -d [branch-name]
+ └── What: Safe Delete Branch.
+ └── Usage: Deletes a branch ONLY if its commits have already been merged.
+ └── Note: Use '-D' (capital) to force-delete an unmerged experimental branch.
+
+================================================================================
+                  MERGING, REBASING & CONFLICT RESOLUTION
+================================================================================
+
+git merge [branch-name]
+ └── What: Combine Branch History.
+ └── Usage: Pulls changes from [branch-name] into the branch you are standing on.
+ ├── Fast-Forward Merge: Slides 'main' forward cleanly when no new commits
+ │   happened on 'main' while you worked.
+ └── 3-Way Merge Commit: Ties two diverged branches together with a new commit.
+
+git rebase main
+ └── What: Replay Commits on Top of Main.
+ └── Usage: Picks up your feature commits and places them neatly on top of the
+            latest 'main' commits for a straight, linear history.
+ └── GOLDEN RULE: NEVER rebase a shared branch that teammates are already using.
+
+Merge Conflict Markers (When 2 People Edit the Same Line)
+ ├── <<<<<<< HEAD
+ │    └── Everything between here and '=======' is YOUR current branch's code.
+ ├── =======
+ │    └── The divider separating the two conflicting versions.
+ └── >>>>>>> feature/branch-name
+      └── Everything between '=======' and here is the INCOMING branch's code.
+
+How to Resolve a Merge Conflict (Step-by-Step)
+ ├── Step 1: Open the conflicted file in VS Code.
+ ├── Step 2: Manually edit the file to keep the correct code AND delete all
+ │           three marker lines (<<<<<<<, =======, >>>>>>>).
+ ├── Step 3: Run 'git add [file]' to tell Git the conflict is fixed.
+ └── Step 4: Run 'git commit' to finalize the merge.
+
+================================================================================
+                     REMOTE COLLABORATION (GITHUB)
+================================================================================
+
+git remote -v
+ └── What: View Remote Connections.
+ └── Usage: Displays the GitHub URLs linked to your local repository ('origin').
+
+git push -u origin [branch-name]
+ └── What: Upload Commits to GitHub.
+ └── Usage: Sends your local branch commits to GitHub ('-u' links them so
+            future pushes only require typing 'git push').
+
+git pull origin main
+ └── What: Download & Merge Remote Changes.
+ └── Usage: Fetches teammates' latest commits from GitHub and updates your
+            local branch. Always run this before starting a new branch!
+
+git fetch
+ └── What: Download Without Merging.
+ └── Usage: Checks GitHub for new changes safely without touching your files.
+
+.gitignore (Critical Security File)
+ └── What: A hidden plain-text file listing files Git must NEVER track.
+ └── DevOps Context: Always ignore '.env', '*.pem', '*.tfstate', and API keys
+     so secrets are never leaked publicly on GitHub.
