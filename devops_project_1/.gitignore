@@ -1,0 +1,19 @@
+.env
+*.pem
+*.tfstate
+*.tfstate.*
+.terraform/
+__pycache__/
+
+# ==============================================================================
+# 📌 FILE OVERVIEW: .gitignore
+# ==============================================================================
+# • Purpose : Tells Git which untracked files and folders to ignore so sensitive
+#             secrets, local caches, and large provider binaries never get 
+#             committed or pushed to your repository.
+#
+# • Line 1-2  : Blocks local environment variables (.env) and private keys (*.pem).
+# • Line 3-4  : Blocks Terraform state and backup state files containing secrets.
+# • Line 5    : Blocks the local .terraform/ directory and downloaded providers.
+# • Line 6    : Blocks local Python bytecode cache folders (__pycache__/).
+# ==============================================================================

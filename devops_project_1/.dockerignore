@@ -1,0 +1,25 @@
+.git
+.gitignore
+.env
+*.pem
+__pycache__/
+*.pyc
+README.md
+.terraform/
+*.tfstate
+*.tfstate.*
+
+# ==============================================================================
+# 📌 FILE OVERVIEW: .dockerignore
+# ==============================================================================
+# • Purpose : Tells Docker which local files and folders to exclude before 
+#             sending the build context to the Docker daemon. This speeds up 
+#             builds, shrinks image size, and prevents secrets from leaking.
+#
+# • Line 1-2  : Blocks Git version history and Git config files.
+# • Line 3-4  : Blocks environment variables (.env) and private keys (*.pem).
+# • Line 5-6  : Blocks local Python bytecode cache folders and compiled files.
+# • Line 7    : Excludes project documentation (README.md) from production.
+# • Line 8-10 : Blocks Terraform providers and state files (Sprint 2+) so 
+#               infrastructure secrets never enter the container image.
+# ==============================================================================
