@@ -6,7 +6,7 @@ A hands-on DevOps learning project demonstrating how a Python web application is
 
 ---
 
-## 🏗️ Architecture Overview
+## Architecture Overview
 
 ```text
 [ Developer / Git ] 
@@ -23,7 +23,7 @@ A hands-on DevOps learning project demonstrating how a Python web application is
 
 ---
 
-## 🛠️ Tech Stack & Why Each Tool Is Used
+## Tech Stack & Why Each Tool Is Used
 
 ### 1. Application Layer — Python (`Flask`)
 * **What it does:** Serves a lightweight web application (`app.py`) on port `8080` with dedicated status and `/health` endpoints.
@@ -51,7 +51,7 @@ A hands-on DevOps learning project demonstrating how a Python web application is
 
 ---
 
-## 🚀 Quick Start (Local or GitHub Codespaces)
+## Quick Start (Local or GitHub Codespaces)
 
 ```bash
 # 1. Build the multi-stage Docker image
@@ -71,7 +71,7 @@ chmod +x health_check.sh
 
 ---
 
-## 📈 Roadmap / Next Improvements
+## Roadmap / Next Improvements
 * [ ] Complete `provider.tf`, `variables.tf`, and `outputs.tf` along with an Internet Gateway and Route Table for full live AWS deployment.
 * [ ] Replace Flask's development server with **Gunicorn** for production WSGI handling.
 * [ ] Add a **GitHub Actions CI workflow** to automatically validate Terraform syntax and test the Docker build on every push.
