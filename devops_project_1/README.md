@@ -1,73 +1,77 @@
-# 🚀 Automated Multi-Tier App Deployment Pipeline
+# AWS Cloud Simulator & Containerised Microservice
 
-A production-style DevOps project demonstrating end-to-end containerization, defensive Bash automation, Infrastructure as Code (IaC) on AWS, and GitOps workflows.
+A hands-on DevOps learning project demonstrating how a Python web application is containerised securely with Docker, monitored using defensive Bash scripting, and deployed onto repeatable AWS infrastructure defined with Terraform.
 
----
-
-## 🏗️ Architecture & Tech Stack
-* **Version Control:** Git & GitHub Flow (Feature branching, Conventional Commits, Pull Requests)
-* **Application:** Python (Flask) lightweight web service with health-check endpoints
-* **Containerization:** Docker (Multi-stage builds, layer caching optimization, non-root execution)
-* **Automation & Monitoring:** Bash Scripting (`set -euo pipefail`, CLI arguments, `curl`, `grep`, log redirection)
-* **Infrastructure as Code (IaC):** Terraform on AWS (VPC, Public/Private Subnets, Security Groups, EC2, `for_each` maps, Remote S3 State + DynamoDB Locking)
+> **Transparency & Learning Note:** As a T Level Software Development student building my first end-to-end DevOps project, I used AI tools as a learning aid to help structure boilerplate configurations and troubleshoot syntax. Every file in this repository has been reviewed, tested, and broken down by me so I understand *why* each engineering decision is made—not just how to run it.
 
 ---
 
-## 📋 Sprint Backlog & Engineering Tickets
+## 🏗️ Architecture Overview
 
-### Sprint 1: Application Containerization & Local Automation
-
-#### **TICKET-101: Repository & GitHub Flow Setup** ✅
-* **Objective:** Initialize version control with strict security guardrails to prevent credential or state leaks.
-* **Key Deliverables:**
-  * Configure `.gitignore` to block `.env`, `*.pem`, `*.tfstate`, `.terraform/`, and `__pycache__/`.
-  * Establish `main` as a protected, deployable branch and isolate active development onto feature branches.
-
-#### **TICKET-102: Production-Hardened Multi-Stage Dockerfile** 🔄 *(In Progress)*
-* **Objective:** Package the Python web application into a minimal, secure container image.
-* **Key Deliverables:**
-  * Build a Flask app exposing `/` and `/health` on `0.0.0.0:8080`.
-  * Configure `.dockerignore` to exclude `.git`, local caches, and documentation from the build context.
-  * Write a 2-stage `Dockerfile` using `python:3.12-slim` (Builder stage for `/opt/venv` dependencies; Runtime stage running as a non-root `appuser`).
-  * Verify container isolation (`whoami` returns `appuser`) and HTTP responsiveness.
-
-#### **TICKET-103: Defensive Bash Health-Check & Log Parser** ⏳
-* **Objective:** Automate container monitoring and incident log extraction using Linux CLI tools.
-* **Key Deliverables:**
-  * Write `health_check.sh` enforcing strict error handling (`set -euo pipefail`).
-  * Validate positional arguments (`$1` container name) and exit with status code `1` if missing.
-  * Probe `http://localhost:8080/health` via `curl`; on failure, extract `docker logs`, filter `"ERROR"` entries using `grep`, and append timestamped alerts to `incident.log`.
+```text
+[ Developer / Git ] 
+       │
+       ▼
+[ Terraform (IaC) ] ──► Provisions AWS VPC, Subnets (for_each), Security Groups & EC2
+       │
+       ▼
+[ Docker Container ] ──► Multi-stage Python 3.12-slim image running Flask as non-root user
+       │
+       ▼
+[ Bash Automation ]  ──► health_check.sh probes /health & extracts logs on failure
+```
 
 ---
 
-### Sprint 2: Cloud Infrastructure with Terraform (AWS)
+## 🛠️ Tech Stack & Why Each Tool Is Used
 
-#### **TICKET-201: Remote State Backend & Core VPC Networking** ⏳
-* **Objective:** Provision an isolated AWS network foundation with safe team state management.
-* **Key Deliverables:**
-  * Configure an S3 remote backend with encryption and DynamoDB state locking.
-  * Provision a custom AWS VPC (`10.0.0.0/16`) with DNS hostnames enabled.
-  * Deploy multi-AZ subnets dynamically using a Terraform `for_each` map loop and `locals` naming prefixes.
+### 1. Application Layer — Python (`Flask`)
+* **What it does:** Serves a lightweight web application (`app.py`) on port `8080` with dedicated status and `/health` endpoints.
+* **Why it's used:** In real-world DevOps and cloud platforms, load balancers and container orchestrators constantly ping a `/health` endpoint to verify that a service is alive before routing user traffic to it.
 
-#### **TICKET-202: Security Groups & EC2 Compute Deployment** ⏳
-* **Objective:** Launch hardened compute instances inside the custom VPC to host the containerized app.
-* **Key Deliverables:**
-  * Create an `aws_security_group` restricting inbound traffic strictly to HTTP (`80`/`8080`) and SSH (`22`).
-  * Provision EC2 instances using variable lookups (`lookup()`) and conditional monitoring flags.
-  * Output the server's public IP address via Terraform `output` blocks.
+### 2. Containerisation — `Docker` (Multi-Stage & Hardened)
+* **What it does:** Packages the Python app and its dependencies into a portable image (`Dockerfile`) alongside a `.dockerignore` file.
+* **Why these patterns matter:**
+  * **Multi-stage build (`builder` -> `runtime`):** Separates dependency installation (in `/opt/venv`) from the final runtime image, keeping the container smaller, faster to deploy, and free of unnecessary build tools.
+  * **Non-root user (`appuser`):** By default, Docker containers run as `root`. Creating and switching to `appuser` limits potential damage if the application is ever compromised.
+  * **`.dockerignore`:** Prevents `.git` history, virtual environments, and Terraform files from bloating the build context or leaking into the image.
+
+### 3. Automation & Monitoring — `Bash` (`health_check.sh`)
+* **What it does:** Checks if the running container responds to HTTP requests and automatically captures error logs if it fails.
+* **Why these patterns matter:**
+  * **`set -euo pipefail`:** Forces the script to exit immediately on errors, unset variables, or failed piped commands instead of silently continuing in a broken state.
+  * **Automated Incident Capture:** Uses `curl` to test the endpoint and combines `docker logs` with `grep` to extract `"ERROR"` lines into `incident.log`—simulating basic automated triage.
+
+### 4. Infrastructure as Code — `Terraform` (`AWS`)
+* **What it does:** Defines the cloud network (`main.tf`) and compute resources (`compute.tf`) declaratively in code rather than clicking manually in the AWS Console.
+* **Why these patterns matter:**
+  * **Custom VPC & Subnets:** Isolates the application inside its own virtual network (`10.0.0.0/16`) with distinct public and private subnets.
+  * **`for_each` Loops & `locals`:** Instead of copy-pasting subnet blocks repeatedly, `for_each` loops over a map variable to create multiple subnets dynamically with consistent naming tags.
+  * **Security Groups:** Acts as a virtual firewall restricting inbound traffic strictly to required application and management ports.
 
 ---
 
-## 🛠️ Quick Start (Local / Codespaces)
+## 🚀 Quick Start (Local or GitHub Codespaces)
 
 ```bash
 # 1. Build the multi-stage Docker image
 docker build -t devops-app:v1 .
 
-# 2. Run the container in detached mode
+# 2. Run the container in the background on port 8080
 docker run -d --name my-app -p 8080:8080 devops-app:v1
 
-# 3. Verify non-root execution & health endpoint
+# 3. Verify the container is running as a non-root user
 docker exec my-app whoami
-curl http://localhost:8080/health
+# Expected output: appuser
+
+# 4. Run the automated Bash health check
+chmod +x health_check.sh
+./health_check.sh my-app
 ```
+
+---
+
+## 📈 Roadmap / Next Improvements
+* [ ] Complete `provider.tf`, `variables.tf`, and `outputs.tf` along with an Internet Gateway and Route Table for full live AWS deployment.
+* [ ] Replace Flask's development server with **Gunicorn** for production WSGI handling.
+* [ ] Add a **GitHub Actions CI workflow** to automatically validate Terraform syntax and test the Docker build on every push.
