@@ -10,6 +10,6 @@ This repository tracks my practical work in DevOps, cloud infrastructure, and au
 
 The files in the root directory are earlier practice scripts and revision notes written while learning the fundamentals before building the main project:
 
-* **Linux & Bash:** `Bash.sh`, `linux.txt`
-* **Docker & Git:** `Dockerfundamentals.txt`, `Git.txt`
-* **Terraform & Python:** `foundation.tf`, `Logic, Control Flow.tf`, `Management.tf`, `OOP.py`, `Cloudmanager.py`, `DatabaseManager.py`, `servermanager.py`
+* **Linux & Bash:** Bash.sh, linux.txt
+* **Docker & Git:** Dockerfundamentals.txt, Git.txt
+* **Terraform & Python:** foundation.tf, Logic, Control Flow.tf, Management.tf, OOP.py, Cloudmanager.py, DatabaseManager.py, servermanager.py
